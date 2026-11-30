@@ -54,19 +54,22 @@ echo "Contenedor: $container"
 echo "Grafana: http://localhost:8500"
 echo "Mailpit: http://localhost:8025"
 
-read -r -p "Pulsa ENTER para detener el servicio..." dummy
+read -r -p "Pulsa ENTER para TUMBAR $container..." dummy
 
 stopped=1
 docker stop "$container"
 
 echo
-echo "===== ESTADO DE LA APLICACION ====="
+echo "===== ESTADO DESPUES DE TUMBAR EL SERVICIO ====="
 
 curl -fsS --max-time 10 \
     "http://localhost:$port/status" \
     || echo "Aplicacion temporalmente inaccesible."
 
 echo
+echo "Abrir la web del entorno y comprobar las conexiones."
+echo "Grafana: Alert rules."
+echo "Mailpit: notificaciones."
 echo "Esperando la deteccion de la alerta..."
 
 for i in $(seq 60 -1 1); do
@@ -132,12 +135,12 @@ PY_HA
         ;;
 esac
 
-read -r -p "Pulsa ENTER para recuperar el servicio..." dummy
+read -r -p "Pulsa ENTER para LEVANTAR $container..." dummy
 
 docker start "$container"
 stopped=0
 
-echo "===== RECUPERACION ====="
+echo "===== ESTADO DESPUES DE LEVANTAR EL SERVICIO ====="
 
 ready=0
 
@@ -173,6 +176,6 @@ fi
 
 echo "Comprueba que la alerta vuelve a Normal."
 
-read -r -p "Pulsa ENTER para finalizar..." dummy
+read -r -p "Comprobar alerta Normal y pulsar ENTER para continuar..." dummy
 
 echo "[OK] Servicio recuperado."

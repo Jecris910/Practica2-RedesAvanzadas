@@ -170,11 +170,16 @@ print("[OK] Volumen y contrasenas conservados.")
 '
 
     echo
-    read -r -p "Recrear MySQL ${env^^}? [s/N]: " confirm
-
-    if [[ "$confirm" != "s" ]]; then
-        echo "Prueba cancelada."
-        exit 1
+    if [[ "${DEMO_INTERACTIVA:-0}" == "1" ]]; then
+        echo "Mostrar primero los jugadores originales en la web."
+        echo "Aplicacion: http://localhost:$port"
+        read -r -p "Pulsa ENTER para insertar el jugador..." dummy
+    else
+        read -r -p "Recrear MySQL ${env^^}? [s/N]: " confirm
+        if [[ "$confirm" != "s" ]]; then
+            echo "Prueba cancelada."
+            exit 1
+        fi
     fi
 
     # Insertar un jugador temporal.
@@ -201,11 +206,11 @@ SQL
     echo "Jugador: $marker"
     echo "Hash antes: $hash_antes"
     echo "[OK] Jugador insertado y visible en Flask."
-    pausa_demo "Mostrar jugador insertado y pulsar ENTER..."
+    pausa_demo "Mostrar el jugador. ENTER para tumbar y recrear MySQL..."
 
     # Recrear exclusivamente el contenedor.
     echo
-    echo "===== RECREAR MYSQL ====="
+    echo "===== TUMBAR Y RECREAR MYSQL ====="
 
     terraform -chdir="$directory" apply "$plan"
 
@@ -261,7 +266,7 @@ SQL
 
     echo "[OK] Los datos permanecen."
     echo "[OK] El jugador de prueba sigue disponible."
-    pausa_demo "Mostrar jugador conservado y pulsar ENTER..."
+    pausa_demo "Mostrar que el jugador permanece. ENTER para eliminarlo..."
 
     # Eliminar exclusivamente el jugador temporal.
     echo
